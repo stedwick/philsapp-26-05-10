@@ -10,8 +10,7 @@ interface Props {
 }
 
 const { resume, resumeHref } = Astro.props;
-const inks = ['var(--t-verm)', 'var(--t-ultra)', 'var(--t-green)', 'var(--t-brown)'];
-const ticketInks = ['var(--t-verm)', 'var(--t-ultra)', 'var(--t-green)', 'var(--t-brown)', 'var(--t-teal)'];
+const inks = ['var(--t-green)', 'var(--t-ink)'];
 const interests = [
   ...resume.interests,
   {
@@ -33,15 +32,7 @@ const pageLinks = [
 const elsewhereLinks = [{ label: 'Blog', href: '/blog/' }, ...resume.socialLinks];
 const contactLinks = resume.contactItems.filter((item) => /^(mailto|tel):/.test(item.href ?? ''));
 const email = contactLinks.find((item) => item.href?.startsWith('mailto:'));
-const [nameItem, cityItem, phoneItem, emailItem, linkedInItem, resumeItem] = resume.contactItems;
-const receiptRows = [
-  { k: 'Name', v: nameItem },
-  { k: 'City', v: cityItem },
-  { k: 'Tel', v: phoneItem },
-  { k: 'Email', v: emailItem },
-  { k: 'LinkedIn', v: linkedInItem && { ...linkedInItem, label: 'philipbrocoum' } },
-  { k: 'Résumé', v: resumeItem && { ...resumeItem, label: 'Download PDF' } },
-].filter((row) => row.v);
+const [, , phoneItem, emailItem, linkedInItem] = resume.contactItems;
 const githubLink = resume.socialLinks.find((link) => link.label === 'GitHub');
 const year = new Date().getFullYear();
 ---
@@ -49,19 +40,15 @@ const year = new Date().getFullYear();
 <section class="pnw-section" id="projects" aria-labelledby="projects-heading">
   <div class="pnw-wrap">
     <header class="pnw-head">
-      <div class="pnw-head__meta">
-        <span class="pnw-head__no">Nº 05 · Apps</span>
-        <span class="pnw-head__rule" aria-hidden="true"></span>
-      </div>
       <h2 id="projects-heading">{resume.sections.projects.title}</h2>
       {resume.sections.projects.body.slice(0, 1).map((paragraph: string) => <p class="pnw-head__lead">{paragraph}</p>)}
     </header>
 
     <div class="pnw-obj pnw-sheet-of-stamps">
-      <div class="pnw-paper pnw-stampsheet" data-g="sheet" data-ink="var(--t-verm)">
+      <div class="pnw-paper pnw-stampsheet" data-g="sheet" data-ink="var(--t-green)">
         <div class="pnw-stampsheet__selvage">
-          <span>Phil's App Store · Plate Nº {resume.projects.length}</span>
-          <a href="https://github.com/stedwick">GitHub ↗</a>
+          <span>Phil's App Store · {resume.projects.length} apps</span>
+          <a href="https://github.com/stedwick">GitHub</a>
         </div>
         <ul class="pnw-stamps">
           {resume.projects.map((project, index) => {
@@ -85,7 +72,7 @@ const year = new Date().getFullYear();
                     <h3><a href={project.href}>{project.title}</a></h3>
                     <p class="pnw-stamp__desc">{project.body}</p>
                     <div class="pnw-stamp__ctas">
-                      {project.actions.filter((action) => !action.label.startsWith('$')).slice(0, 2).map((action) => <a class="pnw-cta" href={action.href}>{action.label}&nbsp;↗</a>)}
+                      {project.actions.filter((action) => !action.label.startsWith('$')).slice(0, 2).map((action) => <a class="pnw-cta" href={action.href}>{action.label}</a>)}
                     </div>
                   </div>
                 </div>
@@ -101,7 +88,7 @@ const year = new Date().getFullYear();
                   <h3><a href="https://github.com/stedwick">More on GitHub</a></h3>
                   <p class="pnw-stamp__desc">Explore open-source tools, scripts, and experiments on GitHub.</p>
                   <div class="pnw-stamp__ctas">
-                    <a class="pnw-cta" href="https://github.com/stedwick">Browse GitHub&nbsp;↗</a>
+                    <a class="pnw-cta" href="https://github.com/stedwick">Browse GitHub</a>
                   </div>
                 </div>
               </div>
@@ -116,25 +103,21 @@ const year = new Date().getFullYear();
 <section class="pnw-section" id="interests" aria-labelledby="interests-heading">
   <div class="pnw-wrap">
     <header class="pnw-head">
-      <div class="pnw-head__meta">
-        <span class="pnw-head__no">Nº 06 · Hobbies</span>
-        <span class="pnw-head__rule" aria-hidden="true"></span>
-      </div>
       <h2 id="interests-heading">{resume.sections.personalLife.title}</h2>
       {resume.sections.personalLife.body.slice(0, 1).map((paragraph: string) => <p class="pnw-head__lead">{paragraph}</p>)}
     </header>
 
     <ul class="pnw-tickets">
       {interests.map((interest, index) => (
-        <li class="pnw-obj pnw-ticket-obj" style={`color:${ticketInks[index % ticketInks.length]}`}>
-          <div class="pnw-paper pnw-ticket" data-g="ticket" data-ink={ticketInks[index % ticketInks.length]}>
+        <li class="pnw-obj pnw-ticket-obj" style={`color:${inks[index % inks.length]}`}>
+          <div class="pnw-paper pnw-ticket" data-g="ticket" data-ink={inks[index % inks.length]}>
             <div class="pnw-ticket__main">
               <span class="pnw-lbl pnw-ticket__admit">Admit one</span>
               <h3><a href={interest.href}>{interest.title}</a></h3>
               <p>{interest.body.includes('onkjf') ? <>Such a good dog, but he sometimes sits on my keyboard: <code>onkjf ssadkl</code></> : interest.body}</p>
             </div>
             <div class="pnw-uvl" aria-hidden="true">
-              <span class="t" style="left:1.3rem;bottom:.5rem;font-size:.5rem;letter-spacing:.14em">ADMIT · ONE · PDX · {String(index + 1).padStart(4, '0')}</span>
+              <span class="t" style="left:1.3rem;bottom:.5rem">ADMIT · ONE · PDX · {String(index + 1).padStart(4, '0')}</span>
             </div>
             <div class="pnw-ticket__stub" aria-hidden="true">
               <span class="pnw-ticket__no">Nº {String(index + 1).padStart(2, '0')}</span>
@@ -153,10 +136,6 @@ const year = new Date().getFullYear();
 <section class="pnw-section" id="hire-me" aria-labelledby="receipt-section-heading">
   <div class="pnw-wrap">
     <header class="pnw-head">
-      <div class="pnw-head__meta">
-        <span class="pnw-head__no">Nº 07 · Contact</span>
-        <span class="pnw-head__rule" aria-hidden="true"></span>
-      </div>
       <h2 id="receipt-section-heading">{resume.sections.contact.title}</h2>
       {resume.contactIntro.slice(-1).map((paragraph: string) => <p class="pnw-head__lead">{paragraph.replace(' 📧', '')}</p>)}
     </header>
@@ -164,19 +143,19 @@ const year = new Date().getFullYear();
     <div class="pnw-contact__grid">
       <aside class="pnw-contact__aside" aria-label="Direct contact channels">
         <div class="pnw-contact__card">
-          <p class="pnw-contact__kicker">Direct Channels</p>
+          <p class="pnw-contact__kicker">Direct channels</p>
           <p class="pnw-contact__note">
             Based in Portland, Oregon. Happy to chat about engineering leadership, full-stack web and mobile products, or AI-assisted workflows.
           </p>
           <div class="pnw-contact__btns">
-            {email && <a class="pnw-btn" href={email.href}>Email Phil →</a>}
-            <a class="pnw-btn pnw-btn--gold" href={resumeHref}>Résumé PDF ↗</a>
+            {email && <a class="pnw-btn" href={email.href}>Email Phil</a>}
+            <a class="pnw-btn pnw-btn--secondary" href={resumeHref}>Download résumé (PDF)</a>
           </div>
           <ul class="pnw-contact__list">
             {phoneItem?.href && <li><span>Phone</span><a href={phoneItem.href}>{phoneItem.label}</a></li>}
             {emailItem?.href && <li><span>Email</span><a href={emailItem.href}>{emailItem.label}</a></li>}
-            {linkedInItem?.href && <li><span>LinkedIn</span><a href={linkedInItem.href}>in/philipbrocoum ↗</a></li>}
-            {githubLink?.href && <li><span>GitHub</span><a href={githubLink.href}>github.com/stedwick ↗</a></li>}
+            {linkedInItem?.href && <li><span>LinkedIn</span><a href={linkedInItem.href}>in/philipbrocoum</a></li>}
+            {githubLink?.href && <li><span>GitHub</span><a href={githubLink.href}>github.com/stedwick</a></li>}
           </ul>
         </div>
       </aside>
@@ -188,12 +167,6 @@ const year = new Date().getFullYear();
           <p class="pnw-receipt__shop" aria-hidden="true">PHIL'S</p>
           <p class="pnw-receipt__c">Portland, OR · since 2007</p>
           <hr />
-          <dl class="pnw-receipt__rows">
-            {receiptRows.map(({ k, v }) => (
-              <div><dt>{k}</dt><dd>{v.href ? <a href={v.href}>{v.label}</a> : v.label}</dd></div>
-            ))}
-          </dl>
-          <hr />
           <h3 id="contact-form-heading">Send Phil a message</h3>
           <ContactForm action={resume.formAction} />
           <hr />
@@ -201,8 +174,8 @@ const year = new Date().getFullYear();
           <div class="pnw-receipt__barcode" aria-hidden="true"></div>
           <p class="pnw-receipt__c">* Thank you *</p>
           <div class="pnw-uvl" aria-hidden="true">
-            <svg viewBox="-50 -50 100 100" style="right:-10%;top:10%;width:44%"><path data-rose="30,6,16,12" /></svg>
-            <span class="t" style="left:1rem;bottom:1rem;font-size:.52rem;letter-spacing:.14em">PAID IN FULL · PDX · SINCE 2007</span>
+            <svg viewBox="-50 -50 100 100" style="right:-12%;bottom:2%;width:32%"><path data-rose="30,6,16,12" /></svg>
+            <span class="t" style="left:1.2rem;bottom:1rem">PAID IN FULL · PDX · SINCE 2007</span>
           </div>
         </div>
       </div>
@@ -218,16 +191,13 @@ const year = new Date().getFullYear();
     <img class="pnw-night__lights" src="/site-assets/pnw/city-lights.webp" width="2410" height="1356" alt="" loading="lazy" decoding="async" />
   </div>
   <div class="pnw-night__inner">
-    <div class="pnw-head__meta pnw-night__meta">
-      <span class="pnw-head__no">Nº 08 · 11:00 PM · Portland, Oregon</span>
-      <span class="pnw-head__rule" aria-hidden="true"></span>
-    </div>
-    <h2 id="goodnight-heading">Goodnight, <em>Portland.</em></h2>
+    <p class="pnw-night__time">11:00 PM · Portland, Oregon</p>
+    <h2 id="goodnight-heading">Goodnight, Portland.</h2>
     <div class="pnw-night__links">
       <div class="pnw-night__sig">
         <h3>{resume.profile.name}</h3>
         <p>{resume.profile.role}<br />Portland, Oregon</p>
-        {email && <a class="pnw-btn pnw-btn--gold" href={email.href}>Email Phil →</a>}
+        {email && <a class="pnw-btn pnw-btn--secondary" href={email.href}>Email Phil</a>}
       </div>
       <nav aria-label="On this page">
         <h3>This page</h3>
@@ -252,20 +222,21 @@ const year = new Date().getFullYear();
 <style>
   /* ---- sheet of stamps ---- */
   .pnw-sheet-of-stamps { max-inline-size: 72rem; margin-inline: auto; }
-  .pnw-stampsheet { padding: 1.1rem .6rem .9rem; border-radius: 3px; }
+  .pnw-stampsheet { padding: 1.1rem .6rem .9rem; border-radius: 4px; }
   .pnw-stampsheet__selvage {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin: 0 .45rem .9rem;
-    font: 700 .66rem/1.2 var(--f-display);
-    letter-spacing: .2em;
+    gap: .75rem;
+    flex-wrap: nowrap;
+    margin: 0 .45rem .8rem;
+    font: 600 .68rem/1.2 var(--f-mono);
+    letter-spacing: .12em;
     text-transform: uppercase;
-    color: var(--t-verm);
+    color: var(--t-green);
   }
   .pnw-stampsheet__selvage a {
+    flex: none;
     display: inline-flex;
     align-items: center;
     min-block-size: 2.5rem;
@@ -284,9 +255,7 @@ const year = new Date().getFullYear();
     position: relative;
     padding: 8px;
     background: radial-gradient(circle at 6px 6px, transparent 4.2px, var(--t-paper3) 4.7px) -6px -6px / 12px 12px;
-    transition: transform .4s var(--spring);
   }
-  .pnw-stamp:hover { transform: translateY(-3px); z-index: 3; }
   .pnw-stamp__in {
     position: relative;
     display: grid;
@@ -298,8 +267,8 @@ const year = new Date().getFullYear();
     background: var(--t-paper3);
     overflow: hidden;
   }
-  .pnw-stamp__frame { position: absolute; inset: 5px; border: 1.5px solid currentColor; pointer-events: none; }
-  .pnw-stamp__frame::after { content: ''; position: absolute; inset: 3px; border: .5px solid currentColor; }
+  .pnw-stamp__frame { position: absolute; inset: 5px; border: 1.5px solid color-mix(in srgb, currentColor 65%, transparent); pointer-events: none; }
+  .pnw-stamp__frame::after { content: ''; position: absolute; inset: 3px; border: .5px solid color-mix(in srgb, currentColor 45%, transparent); }
   .pnw-stamp__vig {
     position: relative;
     flex: none;
@@ -309,16 +278,17 @@ const year = new Date().getFullYear();
     min-block-size: 4.5rem;
     border-radius: 2px;
     background:
-      repeating-linear-gradient(135deg, color-mix(in srgb, currentColor 9%, transparent) 0 2px, transparent 2px 5px),
-      color-mix(in srgb, currentColor 7%, transparent);
+      repeating-linear-gradient(135deg, color-mix(in srgb, currentColor 7%, transparent) 0 2px, transparent 2px 5px),
+      color-mix(in srgb, currentColor 5%, transparent);
   }
   .pnw-stamp__vig :is(img, svg) { inline-size: 2.35rem; block-size: 2.35rem; object-fit: contain; }
   .pnw-stamp__den {
     position: absolute;
-    left: .3rem;
-    top: .2rem;
-    font: 900 1.05rem/1 var(--f-display);
-    text-shadow: 0 0 3px var(--t-paper3), 0 0 6px var(--t-paper3);
+    left: .35rem;
+    top: .25rem;
+    font: 700 .9rem/1 var(--f-mono);
+    color: color-mix(in srgb, currentColor 72%, transparent);
+    text-shadow: 0 0 4px var(--t-paper3);
   }
   .pnw-stamp__txt {
     display: flex;
@@ -328,14 +298,14 @@ const year = new Date().getFullYear();
     min-inline-size: 0;
     padding: .1rem .25rem .15rem 0;
   }
-  .pnw-stamp h3 { margin: 0; font: 900 clamp(.98rem, 3.4vw, 1.12rem)/1.12 var(--f-display); overflow-wrap: break-word; }
+  .pnw-stamp h3 { margin: 0; font: 700 clamp(1rem, 3.2vw, 1.12rem)/1.2 var(--f-text); overflow-wrap: break-word; }
   .pnw-stamp h3 a { color: inherit; text-decoration: none; }
   .pnw-stamp h3 a:hover { text-decoration: underline; }
   .pnw-stamp__desc {
     display: block;
     margin: 0;
-    font-size: .84rem;
-    line-height: 1.4;
+    font-size: .86rem;
+    line-height: 1.45;
     color: var(--t-ink-soft);
   }
   .pnw-stamp__ctas { display: flex; flex-wrap: wrap; gap: .35rem .85rem; margin-top: auto; padding-top: .25rem; }
@@ -343,14 +313,12 @@ const year = new Date().getFullYear();
     display: inline-flex;
     align-items: center;
     min-block-size: 2.5rem;
-    font: 600 .8rem/1.3 var(--f-text);
-    text-transform: none;
-    letter-spacing: 0;
-    color: color-mix(in srgb, currentColor 75%, var(--t-ink));
+    font: 600 .82rem/1.3 var(--f-text);
+    color: var(--t-green);
     padding-block: .15rem;
   }
-  .pnw-stamp__plus { font: 900 2.2rem/1 var(--f-display); }
-  .pnw-stamp--more .pnw-stamp__in { background: color-mix(in srgb, var(--t-paper3) 92%, var(--t-ink)); }
+  .pnw-stamp__plus { font: 700 2rem/1 var(--f-text); }
+  .pnw-stamp--more .pnw-stamp__in { background: color-mix(in srgb, var(--t-paper3) 94%, var(--t-ink)); }
 
   /* ---- admission tickets ---- */
   .pnw-tickets {
@@ -375,15 +343,15 @@ const year = new Date().getFullYear();
     display: flex;
     flex-direction: column;
     gap: .25rem;
-    padding: 1.1rem .9rem 1.25rem 1.2rem;
-    border-right: 2px dotted color-mix(in srgb, var(--t-ink) 35%, transparent);
+    padding: 1.15rem .95rem 1.35rem 1.25rem;
+    border-right: 2px dotted color-mix(in srgb, var(--t-ink) 30%, transparent);
   }
-  .pnw-ticket__admit { letter-spacing: .3em; color: currentColor; }
-  .pnw-ticket h3 { margin: 0; font: 900 clamp(1.3rem, 5vw, 1.95rem)/1.05 var(--f-display); }
-  .pnw-ticket h3 a { color: currentColor; text-decoration: none; }
+  .pnw-ticket__admit { letter-spacing: .22em; color: var(--t-green); }
+  .pnw-ticket h3 { margin: 0; font: 700 clamp(1.25rem, 4.2vw, 1.65rem)/1.12 var(--f-text); }
+  .pnw-ticket h3 a { color: var(--t-ink); text-decoration: none; }
   .pnw-ticket h3 a:hover { text-decoration: underline; }
-  .pnw-ticket code { font: 600 .82em/1 var(--f-mono); background: color-mix(in srgb, currentColor 12%, transparent); padding: 0 .25em; font-style: normal; white-space: nowrap; }
-  .pnw-ticket p { margin: .25rem 0 0; font: italic 400 1.05rem/1.35 var(--f-fell); color: var(--t-ink); }
+  .pnw-ticket code { font: 600 .82em/1 var(--f-mono); background: color-mix(in srgb, var(--t-ink) 10%, transparent); padding: .08em .28em; border-radius: 2px; font-style: normal; white-space: nowrap; }
+  .pnw-ticket p { margin: .25rem 0 0; font: italic 400 1.02rem/1.4 var(--f-fell); color: var(--t-ink-soft); }
   .pnw-ticket__stub {
     display: flex;
     flex-direction: column;
@@ -398,26 +366,27 @@ const year = new Date().getFullYear();
   @media (prefers-color-scheme: dark) {
     :global(.pnw:not([data-uv='false'])) .pnw-ticket__stub img { mix-blend-mode: normal; background: var(--color-tender-paper-light); }
   }
-  .pnw-ticket__no { font: 900 .9rem/1 var(--f-display); }
+  .pnw-ticket__no { font: 600 .8rem/1 var(--f-mono); }
   .pnw-ticket__vert {
-    font: 700 .56rem/1.1 var(--f-mono);
-    letter-spacing: .12em;
+    font: 600 .55rem/1.1 var(--f-mono);
+    letter-spacing: .1em;
     text-transform: uppercase;
+    opacity: .85;
   }
 
   /* ---- contact & receipt ---- */
   .pnw-contact__grid { display: grid; gap: 2.4rem; align-items: start; }
   .pnw-contact__card {
-    padding: 1.5rem;
-    border: 1px solid color-mix(in srgb, var(--t-gold) 28%, transparent);
+    padding: 1.65rem;
+    border: 1px solid rgb(255 255 255 / .12);
     border-radius: 6px;
-    background: color-mix(in srgb, var(--t-table) 65%, transparent);
+    background: color-mix(in srgb, var(--t-table) 70%, transparent);
     box-shadow: 0 12px 28px rgb(0 0 0 / .28);
   }
   .pnw-contact__kicker {
     margin: 0 0 .6rem;
-    font: 600 .72rem/1 var(--f-mono);
-    letter-spacing: .16em;
+    font: 600 .7rem/1 var(--f-mono);
+    letter-spacing: .12em;
     text-transform: uppercase;
     color: var(--t-gold);
   }
@@ -427,8 +396,7 @@ const year = new Date().getFullYear();
     font-size: 1rem;
     line-height: 1.6;
   }
-  .pnw-contact__btns { display: flex; flex-wrap: wrap; gap: .7rem; margin-bottom: 1.35rem; }
-  .pnw-contact__btns .pnw-btn { text-transform: none; letter-spacing: .04em; }
+  .pnw-contact__btns { display: flex; flex-wrap: wrap; gap: .7rem; margin-bottom: 1.4rem; }
   .pnw-contact__list {
     margin: 0;
     padding: 0;
@@ -446,10 +414,10 @@ const year = new Date().getFullYear();
     border-bottom: 1px solid rgb(255 255 255 / .1);
   }
   .pnw-contact__list span {
-    font: 600 .72rem/1.2 var(--f-mono);
-    letter-spacing: .12em;
+    font: 600 .7rem/1.2 var(--f-mono);
+    letter-spacing: .1em;
     text-transform: uppercase;
-    color: var(--t-gold);
+    color: color-mix(in srgb, var(--color-tender-paper) 62%, transparent);
   }
   .pnw-contact__list a {
     font-size: .95rem;
@@ -460,14 +428,6 @@ const year = new Date().getFullYear();
   .pnw-contact__list a:hover { color: var(--t-gold); text-decoration: underline; }
 
   .pnw-receipt-obj { padding-top: 1.1rem; max-inline-size: 28rem; inline-size: 100%; justify-self: center; }
-  :global(.pnw[data-uv='true']) .pnw-receipt-obj {
-    filter: drop-shadow(0 2px 1px rgb(0 0 0 / .45)) drop-shadow(0 0 18px color-mix(in srgb, var(--t-uv) 28%, transparent));
-  }
-  @media (prefers-color-scheme: dark) {
-    :global(.pnw:not([data-uv='false'])) .pnw-receipt-obj {
-      filter: drop-shadow(0 2px 1px rgb(0 0 0 / .45)) drop-shadow(0 0 18px color-mix(in srgb, var(--t-uv) 28%, transparent));
-    }
-  }
   .pnw-receipt__slot {
     position: absolute;
     left: -.9rem;
@@ -487,17 +447,21 @@ const year = new Date().getFullYear();
     --color-input-text: var(--t-ink);
     --color-input-border: var(--t-ink-soft);
     --color-info: var(--color-tender-vermilion);
-    --color-info-hover: color-mix(in srgb, var(--color-tender-vermilion) 80%, black);
+    --color-info-hover: color-mix(in srgb, var(--color-tender-vermilion) 85%, black);
     color-scheme: light;
     position: relative;
-    padding: 1.8rem 1.3rem 2.6rem;
+    padding: 1.8rem 1.35rem 2.6rem;
     color: var(--t-ink);
     font: 400 .9rem/1.55 var(--f-mono);
     background: var(--fibre), var(--t-paper3);
     -webkit-mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg) 50% / 14px 100%;
     mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg) 50% / 14px 100%;
   }
-  :global(.pnw[data-uv='true']) .pnw-receipt { color-scheme: dark; }
+  :global(.pnw[data-uv='true']) .pnw-receipt {
+    color-scheme: dark;
+    background: var(--t-paper3);
+    box-shadow: inset 0 0 0 1px var(--color-tender-uv-border);
+  }
   .pnw-receipt::after {
     content: '';
     position: absolute;
@@ -506,33 +470,33 @@ const year = new Date().getFullYear();
     pointer-events: none;
     opacity: 0;
     mix-blend-mode: screen;
-    transition: opacity .5s;
+    transition: opacity .35s ease;
   }
   .pnw-receipt > :where(:not(.pnw-uvl)) { position: relative; z-index: 1; }
   :global(.pnw[data-uv='true']) .pnw-receipt::after {
-    background: radial-gradient(120% 90% at 50% 0%, rgb(139 92 246 / .16), transparent 72%);
+    background: radial-gradient(110% 80% at 50% 0%, rgb(139 92 246 / .09), transparent 70%);
     opacity: 1;
   }
   @media (prefers-color-scheme: dark) {
-    :global(.pnw:not([data-uv='false'])) .pnw-receipt { color-scheme: dark; }
+    :global(.pnw:not([data-uv='false'])) .pnw-receipt {
+      color-scheme: dark;
+      background: var(--t-paper3);
+      box-shadow: inset 0 0 0 1px var(--color-tender-uv-border);
+    }
     :global(.pnw:not([data-uv='false'])) .pnw-receipt::after {
-      background: radial-gradient(120% 90% at 50% 0%, rgb(139 92 246 / .16), transparent 72%);
+      background: radial-gradient(110% 80% at 50% 0%, rgb(139 92 246 / .09), transparent 70%);
       opacity: 1;
     }
   }
   .pnw-receipt p { margin: 0; }
   .pnw-receipt__c { text-align: center; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
-  .pnw-receipt__shop { text-align: center; font: 900 2rem/1.05 var(--f-display); letter-spacing: .1em; margin: .2rem 0 !important; }
-  .pnw-receipt hr { border: 0; border-top: 1.5px dashed var(--t-ink-soft); margin: .9rem 0; }
-  .pnw-receipt__rows { margin: 0; display: grid; gap: .1rem; }
-  .pnw-receipt__rows div { display: flex; justify-content: space-between; gap: .8rem; }
-  .pnw-receipt__rows dt { color: var(--t-ink-soft); text-transform: uppercase; font-size: .76rem; letter-spacing: .08em; padding-top: .1rem; }
-  .pnw-receipt__rows dd { margin: 0; text-align: right; min-inline-size: 0; overflow-wrap: anywhere; }
-  .pnw-receipt a { color: var(--t-ultra); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--t-ultra) 40%, transparent); }
-  .pnw-receipt h3 { margin: 0 0 .6rem; font: 600 .95rem/1.2 var(--f-mono); text-transform: uppercase; letter-spacing: .06em; }
-  .pnw-receipt :global(.c-contact-form) { gap: .7rem; }
+  .pnw-receipt__shop { text-align: center; font: 900 1.9rem/1.05 var(--f-display); letter-spacing: .1em; margin: .2rem 0 !important; }
+  .pnw-receipt hr { border: 0; border-top: 1.5px dashed color-mix(in srgb, var(--t-ink-soft) 65%, transparent); margin: .95rem 0; }
+  .pnw-receipt a { color: var(--t-green); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--t-green) 45%, transparent); }
+  .pnw-receipt h3 { margin: 0 0 .65rem; font: 600 .88rem/1.2 var(--f-mono); text-transform: uppercase; letter-spacing: .06em; }
+  .pnw-receipt :global(.c-contact-form) { gap: .75rem; }
   .pnw-receipt :global(.c-form-field) { gap: .15rem; }
-  .pnw-receipt :global(.c-form-field label) { font: 400 .72rem/1.2 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--t-ink-soft); }
+  .pnw-receipt :global(.c-form-field label) { font: 500 .7rem/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--t-ink-soft); }
   .pnw-receipt :global(.c-input-control svg) { display: none; }
   .pnw-receipt :global(.c-input-control input),
   .pnw-receipt :global(.c-contact-form textarea) {
@@ -553,23 +517,28 @@ const year = new Date().getFullYear();
     margin: .2rem 0;
     padding: .6rem .75rem;
     border: 1px dashed var(--t-ink-soft);
-    border-radius: 2px;
+    border-radius: 3px;
     background: color-mix(in srgb, var(--t-ink) 6%, transparent);
     font: 400 .78rem/1.45 var(--f-mono);
     color: var(--t-ink);
   }
   .pnw-receipt :global(.c-contact-form .c-button) {
-    border-radius: 3px;
+    min-height: 2.75rem;
+    border-radius: 4px;
+    border: 1px solid color-mix(in srgb, var(--color-tender-paper-light) 18%, transparent);
+    background: var(--color-tender-vermilion);
     color: var(--color-tender-paper-light);
-    font: 700 .82rem/1 var(--f-display);
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .25), inset 0 0 0 4px var(--color-tender-vermilion), inset 0 0 0 5px rgb(255 240 210 / .55);
+    font: 600 .9rem/1 var(--f-text);
+    letter-spacing: .01em;
+    box-shadow: 0 4px 12px rgb(0 0 0 / .22);
+  }
+  .pnw-receipt :global(.c-contact-form .c-button:hover) {
+    background: color-mix(in srgb, var(--color-tender-vermilion) 88%, black);
   }
   .pnw-receipt__row-tot { display: flex; justify-content: space-between; font-weight: 600; font-size: 1rem; }
   .pnw-receipt__barcode {
-    height: 3.2rem;
-    margin: 1rem .4rem .5rem;
+    height: 3rem;
+    margin: .9rem .4rem .5rem;
     background: repeating-linear-gradient(90deg, var(--t-ink) 0 2px, transparent 2px 4px, var(--t-ink) 4px 5px, transparent 5px 9px, var(--t-ink) 9px 12px, transparent 12px 13px, var(--t-ink) 13px 14px, transparent 14px 17px);
   }
 
@@ -622,37 +591,30 @@ const year = new Date().getFullYear();
     z-index: -1;
     background: linear-gradient(transparent, color-mix(in srgb, var(--color-tender-table-deep) 85%, transparent) 4rem);
   }
-  .pnw-night__meta { margin-bottom: .7rem; flex-wrap: wrap; }
-  .pnw-night__meta .pnw-head__no {
-    flex: 0 1 auto;
-    max-inline-size: 100%;
-    white-space: normal;
-    text-align: left;
-    line-height: 1.35;
-  }
-  @media (max-width: 29.99rem) {
-    .pnw-night__meta .pnw-head__no {
-      font-size: .64rem;
-      letter-spacing: .1em;
-    }
+  .pnw-night__time {
+    margin: 0 0 .45rem;
+    font: 500 .72rem/1.2 var(--f-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--t-gold) 85%, var(--color-tender-paper));
   }
   .pnw-night h2 {
-    margin: .3rem 0 1.6rem;
-    font: 900 clamp(2.1rem, 7vw, 4.4rem)/1.02 var(--f-display);
+    margin: 0 0 1.6rem;
+    font: 700 clamp(2.2rem, 6vw, 4rem)/1.04 var(--f-text);
+    letter-spacing: -.018em;
     color: var(--color-tender-paper-light);
     text-shadow: 0 2px 20px rgb(0 0 0 / .6);
   }
-  .pnw-night h2 em { font: italic 400 1.05em/1 var(--f-fell); color: var(--t-gold); }
   .pnw-night__links {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.6rem 1.2rem;
     padding: 1.4rem 0;
-    border-top: 1px solid color-mix(in srgb, var(--t-gold) 35%, transparent);
+    border-top: 1px solid rgb(255 255 255 / .14);
   }
   .pnw-night__sig { grid-column: 1 / -1; }
-  .pnw-night__links h3 { margin: 0 0 .6rem; font: 700 .66rem/1.2 var(--f-display); letter-spacing: .22em; text-transform: uppercase; color: var(--t-gold); }
-  .pnw-night__sig h3 { font: 900 1.4rem/1.1 var(--f-display); letter-spacing: .02em; text-transform: none; color: var(--color-tender-paper-light); }
+  .pnw-night__links h3 { margin: 0 0 .6rem; font: 600 .68rem/1.2 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--t-gold); }
+  .pnw-night__sig h3 { font: 700 1.35rem/1.15 var(--f-text); letter-spacing: -.01em; text-transform: none; color: var(--color-tender-paper-light); }
   .pnw-night__sig p { margin: 0 0 1rem; color: var(--color-night-icon); }
   .pnw-night__links ul { display: grid; gap: .15rem; margin: 0; padding: 0; list-style: none; }
   .pnw-night__links ul a { display: inline-flex; align-items: center; min-block-size: 2.75rem; text-decoration: none; overflow-wrap: anywhere; }
@@ -675,7 +637,7 @@ const year = new Date().getFullYear();
     }
     .pnw-stamp__vig { min-block-size: 5.2rem; }
     .pnw-stamp__vig :is(img, svg) { inline-size: 2.6rem; block-size: 2.6rem; }
-    .pnw-stamp__den { left: .35rem; top: .25rem; font-size: 1.25rem; }
+    .pnw-stamp__den { left: .35rem; top: .25rem; font-size: .95rem; }
     .pnw-stamp__txt { flex: 1; width: 100%; padding: .1rem .15rem .15rem; }
   }
 
@@ -694,7 +656,11 @@ const year = new Date().getFullYear();
     .pnw-stampsheet { padding: 1.6rem 1.4rem 1.4rem; }
     .pnw-stamps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .pnw-tickets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; }
-    .pnw-ticket-obj:first-child { grid-column: 1 / -1; }
+    .pnw-ticket-obj:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      inline-size: min(100%, calc(50% - .8rem));
+      justify-self: center;
+    }
     .pnw-night__links { grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); }
     .pnw-night__sig { grid-column: auto; }
   }

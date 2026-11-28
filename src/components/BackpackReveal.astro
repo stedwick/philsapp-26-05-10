@@ -1,9 +1,12 @@
 ---
+import { ChevronDown } from '@lucide/astro';
+
 interface Props {
   paragraphs: string[];
 }
 
 const { paragraphs } = Astro.props;
+const leadParagraph = (paragraphs[0] ?? '').replace(/^Hi,\s*I'm Philip,\s*and\s+i/i, 'I');
 ---
 
 <div class="pnw-reveal" data-pnw-reveal>
@@ -18,18 +21,14 @@ const { paragraphs } = Astro.props;
   <section id="about" class="pnw-section pnw-welcome-section" aria-labelledby="welcome-title">
     <div class="pnw-wrap">
       <header class="pnw-head">
-        <div class="pnw-head__meta">
-          <span class="pnw-head__no">Nº 01 · Welcome</span>
-          <span class="pnw-head__rule" aria-hidden="true"></span>
-        </div>
         <h2 id="welcome-title">Welcome</h2>
         <p class="pnw-head__lead">Lead software engineer in Portland, building with Ruby, TypeScript, and AI since 2007.</p>
       </header>
 
       <div class="pnw-obj pnw-welcome">
-        <div class="pnw-paper pnw-welcome__card" data-g="card" data-ink="var(--t-ultra)">
+        <div class="pnw-paper pnw-welcome__card" data-g="card" data-ink="var(--t-green)">
           <div class="pnw-welcome__top">
-            <p class="pnw-lbl">Post card · Portland, OR</p>
+            <p class="pnw-lbl">Postcard · Portland, OR</p>
             <div class="pnw-welcome__postage" aria-hidden="true">
               <svg class="pnw-welcome__postmark pnw-inked" viewBox="0 0 230 120">
                 <defs><path id="pnw-pm" d="M62,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs>
@@ -51,12 +50,15 @@ const { paragraphs } = Astro.props;
 
           <div class="pnw-welcome__layout">
             <div class="pnw-welcome__main">
-              <p class="pnw-welcome__hi" aria-hidden="true">Hi, I'm Philip.</p>
+              <p class="pnw-welcome__hi">Hi, I'm Philip.</p>
               <div class="pnw-welcome__body">
-                {paragraphs.slice(0, 1).map((paragraph) => <p>{paragraph}</p>)}
+                {leadParagraph && <p>{leadParagraph}</p>}
                 {paragraphs.length > 1 && (
                   <details class="pnw-welcome__ps">
-                    <summary>P.S. What I'm doing today</summary>
+                    <summary>
+                      <span>P.S. What I'm doing today</span>
+                      <ChevronDown class="pnw-welcome__ps-icon" size={16} aria-hidden="true" />
+                    </summary>
                     <div class="pnw-welcome__ps-body">
                       {paragraphs.slice(1).map((paragraph) => <p>{paragraph}</p>)}
                     </div>
@@ -78,8 +80,8 @@ const { paragraphs } = Astro.props;
           </div>
 
           <div class="pnw-uvl" aria-hidden="true">
-            <svg viewBox="-50 -50 100 100" style="left:-10%;bottom:-10%;width:38%"><path data-rose="32,8,18,12" /></svg>
-            <span class="t" style="right:1rem;bottom:.4rem;font-size:.58rem">GENUINE · PORTLAND · OREGON</span>
+            <svg viewBox="-50 -50 100 100" style="right:-12%;bottom:-22%;width:28%"><path data-rose="32,8,18,12" /></svg>
+            <span class="t" style="right:1.1rem;bottom:.5rem">GENUINE · PORTLAND · OREGON</span>
           </div>
         </div>
       </div>
@@ -134,7 +136,7 @@ const { paragraphs } = Astro.props;
   .pnw-welcome-section {
     position: relative;
     z-index: 4;
-    padding-block-start: clamp(1.75rem, 4.5vw, 3.25rem);
+    padding-block-start: clamp(2rem, 5vw, 3.5rem);
   }
   .pnw-welcome { max-inline-size: 72rem; margin-inline: auto; }
   .pnw-welcome__card {
@@ -147,7 +149,7 @@ const { paragraphs } = Astro.props;
     justify-content: space-between;
     align-items: center;
     gap: .5rem .75rem;
-    color: var(--t-ultra);
+    color: var(--t-green);
     margin-bottom: .75rem;
   }
   .pnw-welcome__top .pnw-lbl { margin: 0; }
@@ -205,15 +207,15 @@ const { paragraphs } = Astro.props;
   }
   .pnw-welcome__hi {
     margin: .2rem 0 .8rem;
-    font: 600 clamp(2.4rem, 10vw, 3.8rem)/.95 var(--f-hand);
-    color: var(--t-ultra);
+    font: 600 clamp(2.4rem, 10vw, 3.6rem)/.95 var(--f-hand);
+    color: var(--t-green);
   }
   .pnw-welcome__body {
     --line: 1.75rem;
     font-size: 1.03rem;
     line-height: var(--line);
     color: var(--t-ink);
-    background-image: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), color-mix(in srgb, var(--t-ultra) 14%, transparent) calc(var(--line) - 1px) var(--line));
+    background-image: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), color-mix(in srgb, var(--t-green) 14%, transparent) calc(var(--line) - 1px) var(--line));
   }
   .pnw-welcome__body p { margin: 0 0 var(--line); line-height: var(--line); max-inline-size: 62ch; }
   .pnw-welcome__body p + p { margin-top: 0; }
@@ -226,36 +228,36 @@ const { paragraphs } = Astro.props;
     gap: .45rem;
     min-block-size: 2.75rem;
     padding: .35rem .9rem;
-    border: 1px solid color-mix(in srgb, var(--t-ultra) 40%, transparent);
+    border: 1px solid color-mix(in srgb, var(--t-green) 40%, transparent);
     border-radius: 4px;
-    background: color-mix(in srgb, var(--t-ultra) 7%, transparent);
-    font: 600 .95rem/1.3 var(--f-text);
-    color: var(--t-ultra);
-    transition: background .2s, border-color .2s;
+    background: color-mix(in srgb, var(--t-green) 6%, transparent);
+    font: 600 .94rem/1.3 var(--f-text);
+    color: var(--t-green);
+    transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
   }
   .pnw-welcome__ps summary:hover {
-    background: color-mix(in srgb, var(--t-ultra) 13%, transparent);
-    border-color: var(--t-ultra);
+    background: color-mix(in srgb, var(--t-green) 12%, transparent);
+    border-color: var(--t-green);
   }
   .pnw-welcome__ps summary::-webkit-details-marker { display: none; }
-  .pnw-welcome__ps summary::after { content: '↓'; font-family: var(--f-mono); font-size: .85em; }
-  .pnw-welcome__ps[open] summary::after { content: '↑'; }
+  .pnw-welcome__ps-icon { transition: transform 160ms var(--ease-out); }
+  .pnw-welcome__ps[open] .pnw-welcome__ps-icon { transform: rotate(180deg); }
   .pnw-welcome__ps-body { padding-top: .75rem; }
   .pnw-welcome__ps p { margin: 0; }
   .pnw-welcome__body p:last-child { margin-bottom: 0; }
   .pnw-welcome__sig {
     margin: .9rem 0 0;
     text-align: right;
-    font: 600 2.2rem/1 var(--f-hand);
-    color: var(--t-ultra);
+    font: 600 2.15rem/1 var(--f-hand);
+    color: var(--t-green);
   }
   .pnw-welcome__aside {
-    border-top: 1px solid color-mix(in srgb, var(--t-ultra) 24%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--t-green) 22%, transparent);
     padding-top: 1.1rem;
   }
   .pnw-welcome__aside-title {
     margin: 0 0 .75rem;
-    color: var(--t-ultra);
+    color: var(--t-green);
   }
   .pnw-welcome__facts {
     display: grid;
@@ -265,7 +267,7 @@ const { paragraphs } = Astro.props;
   }
   .pnw-welcome__facts dt {
     font: 600 .66rem/1.2 var(--f-mono);
-    letter-spacing: .12em;
+    letter-spacing: .1em;
     text-transform: uppercase;
     color: var(--t-ink-soft);
     margin-bottom: .15rem;
@@ -289,7 +291,7 @@ const { paragraphs } = Astro.props;
     }
     .pnw-welcome__aside {
       border-top: 0;
-      border-left: 1px solid color-mix(in srgb, var(--t-ultra) 24%, transparent);
+      border-left: 1px solid color-mix(in srgb, var(--t-green) 22%, transparent);
       padding-top: 0;
       padding-left: 2rem;
     }
@@ -312,5 +314,6 @@ const { paragraphs } = Astro.props;
   }
   @media (prefers-reduced-motion: reduce) {
     .pnw-reveal__track { display: none; }
+    .pnw-welcome__ps-icon { transition: none; }
   }
 </style>

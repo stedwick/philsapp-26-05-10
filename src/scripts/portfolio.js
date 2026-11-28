@@ -177,7 +177,7 @@ export function initPortfolio() {
   function paint() {
     frame = 0;
     const height = window.innerHeight;
-    const exited = heroSection.getBoundingClientRect().bottom <= height * .08;
+    const exited = heroSection.getBoundingClientRect().bottom <= height * .22;
     if (exited !== heroExited) {
       heroExited = exited;
       hero.toggleAttribute('data-portfolio-exited', exited);
@@ -260,6 +260,7 @@ export function initPortfolio() {
   function setUv(isOn) {
     lamp.setAttribute('aria-pressed', String(isOn));
     page.dataset.uv = String(isOn);
+    document.dispatchEvent(new CustomEvent('pnw-uv-change', { detail: { uv: isOn } }));
   }
   setUv(darkScheme.matches);
   darkScheme.addEventListener('change', (event) => {
@@ -287,24 +288,6 @@ export function initPortfolio() {
   const resized = new ResizeObserver(() => drawPatterns(page));
   for (const el of page.querySelectorAll('[data-g]')) resized.observe(el);
   document.fonts?.ready.then(() => drawPatterns(page));
-
-  // Paper objects settle onto the table as they scroll in.
-  const objects = [...page.querySelectorAll('.pnw-obj')];
-  if (!motion.matches && 'IntersectionObserver' in window) {
-    const settle = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.remove('is-pre');
-        settle.unobserve(entry.target);
-      }
-    }, { rootMargin: '0px 0px -10% 0px' });
-    for (const object of objects) {
-      if (object.getBoundingClientRect().top > window.innerHeight) {
-        object.classList.add('is-pre');
-        settle.observe(object);
-      }
-    }
-  }
 
   // Mark the section in view in the pill.
   const navLinks = [...nav.querySelectorAll('a[href^="#"]:not(.pnw-nav__dial)')];

@@ -8,12 +8,16 @@ interface Props {
 	   and bottom toolbar (edge to edge). Opt-in per page: regular pages
 	   assume the viewport starts below the system chrome. */
 	viewportFitCover?: boolean;
+	/* classic pages (blog, archive, styleguide) load Open Sans and Work Sans;
+	   the PNW homepage supplies its own editorial font stack via slot="head". */
+	loadClassicFonts?: boolean;
 }
 
 const {
 	title = 'Philip Brocoum - Lead Software Engineer',
 	description = 'Personal website for Philip Brocoum, Lead Software Engineer in Portland, OR.',
 	viewportFitCover = false,
+	loadClassicFonts = true,
 } = Astro.props;
 
 // Link previews (Open Graph and X/Twitter cards) need absolute URLs.
@@ -43,10 +47,12 @@ const shareImage = new URL('/og-image.jpg', Astro.site);
 		<link rel="icon" href="/favicon.ico" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Work+Sans:wght@300;400;500&display=swap"
-			rel="stylesheet"
-		/>
+		{loadClassicFonts && (
+			<link
+				href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Work+Sans:wght@300;400;500&display=swap"
+				rel="stylesheet"
+			/>
+		)}
 		<slot name="head" />
 	</head>
 	<body>

@@ -577,7 +577,10 @@ const { profile, socialLinks, chevronIcon: ChevronDown } = Astro.props;
     last = -1;
   }
 
+  let scrollFrame = 0;
+
   function frame() {
+    scrollFrame = 0;
     const p = clamp(window.scrollY / travel);
     if (p !== last) {
       last = p;
@@ -597,10 +600,17 @@ const { profile, socialLinks, chevronIcon: ChevronDown } = Astro.props;
       setRingFade(1 - clamp(b / 0.35));
       scrollCue?.classList.toggle('is-faded', window.scrollY > 40);
     }
-    requestAnimationFrame(frame);
+  }
+
+  function queueFrame() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(frame);
   }
 
   measure();
-  window.addEventListener('resize', measure);
-  requestAnimationFrame(frame);
+  frame();
+  window.addEventListener('scroll', queueFrame, { passive: true });
+  window.addEventListener('resize', () => {
+    measure();
+    queueFrame();
+  });
 </script>
