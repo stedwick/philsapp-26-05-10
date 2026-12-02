@@ -31,6 +31,10 @@ The homepage should use Astro Collections as the source of truth, not hand-copie
 
 The import from `philipbrocoum.com` and `phils.app` is finished and the data in `src/data/imported/` is final. We are no longer importing or verifying data — do not run `bun run import:legacy`, `bun run import:blog`, `bun run verify:content`, or `bun run verify:blog`.
 
+## Preview & Historical Routes
+
+Keep archived and preview homepage versions (`/oct2026parallax`, `/nov2026island`, `/dec2026uvlight`) as live, unlisted `noindex` Astro routes rather than frozen static snapshots under `public/`. Pass heroes into `src/components/ClassicHomepage.astro` through `<slot name="hero" />` instead of statically importing both `IslandHero.astro` and `ParallaxHero.astro` in one component, because Astro bundles every static import's unguarded client script and pulls Three.js into non-island routes. Keep `src/data/resume-data.mjs` free of `astro:content` imports so `bun run test` stays pure Node, using `src/data/load-resume.ts` for collection loading. Keep `src/layouts/ParallaxLayout.astro` off non-classic pages that mount `.c-island` (such as `/dec2026uvlight`), since its global `body:has(.c-parallax, .c-island)` rules force classic dark-mode tokens; use `src/layouts/Layout.astro` directly. `scripts/routes-build.test.mjs` guards these build and `noindex` invariants after `bun run build`.
+
 ## Theming & Dark Mode
 
 The site supports dark mode automatically via `@media (prefers-color-scheme: dark)`; there is no manual toggle. All themable surface/text colors must go through the `--color-surface*` / `--color-on-surface*` / `--color-link*` custom properties (plus `--color-input-*`, `--color-rule`, `--color-dropcap`), with dark variants defined in the single `@media (prefers-color-scheme: dark)` block in the theme layer of `src/styles/global.css`. Never hardcode hex colors in components or pages. Any future page (e.g. a blog) must use these vars for backgrounds, text, borders, and form elements so it picks up dark mode automatically, and must be spot-checked with emulated dark mode.
