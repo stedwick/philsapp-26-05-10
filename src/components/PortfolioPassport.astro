@@ -1,0 +1,343 @@
+---
+import { Image } from 'astro:assets';
+import type { createResumeViewModel } from '../data/resume-data.mjs';
+
+type Resume = ReturnType<typeof createResumeViewModel>;
+
+interface Props {
+  profile: Resume['profile'];
+  skills: Resume['skills'];
+}
+
+const { profile, skills } = Astro.props;
+const credentialTitle = 'Anthropic Claude Certified Architect';
+const credential = skills.technical.find((skill) => skill.title === credentialTitle);
+const technicalAll = skills.technical.filter((skill) => skill !== credential);
+// Feature the lead technical skill full-width so the remaining 18 fill 2-col and 3-col grids evenly.
+const featuredTechnical = technicalAll[0];
+const technical = technicalAll.slice(1);
+
+const mrz = 'P<USABROCOUM<<PHILIP<<<<<<<<<<<<<<<<<<<<<<<<';
+const mrz2 = 'LEADSWENG<PDX<2007<<<<<<<<<<<<<<<<<<<<<<<<18';
+---
+
+<section id="about-skills" class="pnw-section pnw-pp-section" aria-labelledby="pnw-passport-title">
+  <div class="pnw-wrap">
+    <header class="pnw-head">
+      <h2 id="pnw-passport-title">Phil's Skillset</h2>
+      <p class="pnw-head__lead">My passport, stamped at every border I've crossed since 2007.</p>
+    </header>
+
+    <div class="pnw-obj pnw-pp">
+      <div class="pnw-paper pnw-pp__page pnw-pp__id" data-g="pp" data-ink="var(--t-green)">
+        <div class="pnw-pp__top"><span>Passport · Identification</span><span class="pnw-serial">P&lt;USA</span></div>
+        <div class="pnw-pp__identity">
+          {profile.portrait && (
+            <div class="pnw-pp__portrait">
+              <Image src={profile.portrait.src} srcset={profile.portrait.srcSet} alt={profile.portrait.alt} width={160} height={160} loading="lazy" />
+            </div>
+          )}
+          <dl class="pnw-pp__fields">
+            <div class="pnw-pp__f pnw-pp__f--w"><dt class="pnw-lbl">Name</dt><dd class="pnw-pp__name">{profile.name}</dd></div>
+            <div class="pnw-pp__f pnw-pp__f--w"><dt class="pnw-lbl">Occupation</dt><dd class="pnw-pp__role">{profile.role}</dd></div>
+            <div class="pnw-pp__f"><dt class="pnw-lbl">Residence</dt><dd>Portland, Oregon</dd></div>
+            <div class="pnw-pp__f"><dt class="pnw-lbl">Since</dt><dd>2007</dd></div>
+          </dl>
+        </div>
+
+        <div class="pnw-pp__sig" aria-hidden="true">Philip Brocoum</div>
+
+        {credential && (
+          <a class="pnw-pp__visa-sticker" href={credential.href}>
+            <span class="pnw-pp__foil" aria-hidden="true"></span>
+            <span class="pnw-pp__vk">Verified Credential · Anthropic</span>
+            <b>Anthropic Claude Certified Architect</b>
+            <span class="pnw-pp__verify">Verify on Credly</span>
+          </a>
+        )}
+
+        <div class="pnw-pp__group pnw-pp__group--lead">
+          <div class="pnw-pp__top"><span>Endorsements · Leadership</span><span class="pnw-serial">8 YRS</span></div>
+          <h3 class="pnw-pp__sr">Leadership Qualities</h3>
+          <ul class="pnw-pp__stamps pnw-pp__stamps--lead">
+            {skills.leadership.map((skill) => (
+              <li class="pnw-visa pnw-visa--lead">
+                <b>{skill.title}</b>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="pnw-pp__mrz" aria-hidden="true">{mrz}<br />{mrz2}</div>
+        <div class="pnw-uvl" aria-hidden="true">
+          <svg viewBox="-50 -50 100 100" style="right:-14%;bottom:-14%;width:32%"><path data-rose="32,9,20,14" /></svg>
+          <span class="t" style="left:1.1rem;bottom:.55rem">GENUINE · PDX · BROCOUM · 2007</span>
+        </div>
+      </div>
+
+      <div class="pnw-paper pnw-pp__page pnw-pp__visas" data-g="pp" data-ink="var(--t-green)">
+        <div class="pnw-pp__group">
+          <div class="pnw-pp__top"><span>Endorsements · Technical</span><span class="pnw-serial">P&lt;PDX&lt;BROCOUM</span></div>
+          <h3 class="pnw-pp__sr">Technical Skills</h3>
+          {featuredTechnical && (
+            <div class="pnw-visa pnw-visa--featured">
+              <div class="pnw-visa__row">
+                <b>{featuredTechnical.title}</b>
+                <span class="pnw-visa__tag">Current focus</span>
+              </div>
+              {featuredTechnical.body && <p>{featuredTechnical.body}</p>}
+            </div>
+          )}
+          <ul class="pnw-pp__stamps">
+            {technical.map((skill) => (
+              <li class="pnw-visa">
+                <b>{skill.title}</b>
+                {skill.title === 'Ruby on Rails' && <span class="pnw-visa__tag">Since 2007</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="pnw-uvl" aria-hidden="true">
+          <svg viewBox="-50 -50 100 100" style="right:-12%;bottom:-12%;width:32%"><path data-rose="30,8,16,12" /></svg>
+          <span class="t" style="left:1.1rem;bottom:.55rem">VERIFIED · TECHNICAL · ENDORSEMENTS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pnw-pp-section {
+    position: relative;
+    z-index: 5;
+  }
+  .pnw-pp-section .pnw-head { position: relative; z-index: 2; }
+
+  .pnw-pp {
+    display: grid;
+    max-inline-size: 72rem;
+    margin-inline: auto;
+    gap: 2px;
+  }
+  .pnw-pp::before {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    z-index: -1;
+    border-radius: 14px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--color-tender-leather) 82%, var(--t-table)), color-mix(in srgb, var(--color-tender-pine) 85%, var(--t-table)));
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--t-gold) 45%, transparent), inset 0 0 0 5px color-mix(in srgb, var(--color-tender-pine) 70%, var(--t-table)), inset 0 0 0 6px color-mix(in srgb, var(--t-gold) 25%, transparent);
+  }
+  .pnw-pp__page {
+    display: flex;
+    flex-direction: column;
+    padding: 1.35rem 1.2rem 1.9rem;
+    border-radius: 6px;
+    background-color: color-mix(in srgb, var(--t-paper) 94%, var(--t-green));
+  }
+  .pnw-pp__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .75rem;
+    font: 600 .66rem/1.2 var(--f-mono);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--t-green);
+    border-bottom: 1px solid color-mix(in srgb, var(--t-green) 42%, transparent);
+    padding-bottom: .45rem;
+    margin-bottom: 1.05rem;
+  }
+  .pnw-pp__top .pnw-serial { font-size: .62rem; letter-spacing: .06em; flex-shrink: 0; color: var(--t-ink-soft); }
+
+  .pnw-pp__identity {
+    display: grid;
+    grid-template-columns: minmax(5rem, 30%) minmax(0, 1fr);
+    gap: 1.1rem;
+    align-items: start;
+  }
+  .pnw-pp__portrait {
+    position: relative;
+    aspect-ratio: .82;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 0 0 3px var(--t-paper3), 0 0 0 4.5px var(--t-green), 0 0 0 8px var(--t-paper3), 0 0 0 9px color-mix(in srgb, var(--t-green) 45%, transparent);
+    margin: 9px;
+  }
+  .pnw-pp__portrait img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    filter: grayscale(1) sepia(.28) contrast(1.06);
+  }
+  .pnw-pp__fields { display: grid; grid-template-columns: 1.35fr .65fr; gap: .65rem .9rem; margin: 0; }
+  .pnw-pp__f { min-inline-size: 0; }
+  .pnw-pp__f--w { grid-column: 1 / -1; }
+  .pnw-pp__fields dt { color: var(--t-green); font-size: .64rem; margin-bottom: .1rem; }
+  .pnw-pp__fields dd { margin: 0; font-size: .95rem; line-height: 1.25; font-weight: 500; }
+  .pnw-pp__name { font: 900 clamp(1.35rem, 4.6vw, 2.05rem)/1.04 var(--f-display) !important; overflow-wrap: anywhere; }
+  .pnw-pp__role { font: italic 500 clamp(1.02rem, 3.2vw, 1.22rem)/1.2 var(--f-fell) !important; color: var(--t-ink-soft); }
+  .pnw-pp__sig {
+    align-self: flex-start;
+    margin: .7rem 0 1.05rem;
+    display: inline-block;
+    font: 600 1.9rem/1 var(--f-hand);
+    color: var(--t-green);
+    border-bottom: 1px solid color-mix(in srgb, var(--t-ink) 32%, transparent);
+    padding-right: 1rem;
+  }
+
+  .pnw-pp__visa-sticker {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    margin: 0 0 1.4rem;
+    padding: .95rem 1.1rem .95rem 3.7rem;
+    border: 1px solid color-mix(in srgb, var(--t-green) 32%, transparent);
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--t-ink);
+    background: linear-gradient(110deg, color-mix(in srgb, var(--t-green) 11%, var(--t-paper3)), color-mix(in srgb, var(--t-gold) 14%, var(--t-paper3)) 52%, color-mix(in srgb, var(--t-green) 8%, var(--t-paper3)));
+    box-shadow: 0 2px 8px rgb(0 0 0 / .12);
+    transition: border-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+  .pnw-pp__visa-sticker:hover {
+    border-color: var(--t-green);
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+  .pnw-pp__visa-sticker b {
+    display: block;
+    margin: .22rem 0 .28rem;
+    font: 700 clamp(1rem, 3.2vw, 1.2rem)/1.18 var(--f-display);
+    color: var(--t-ink);
+  }
+  .pnw-pp__vk {
+    display: block;
+    font: 600 .62rem/1.2 var(--f-mono);
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--t-green);
+  }
+  .pnw-pp__verify {
+    display: inline-block;
+    font: 600 .78rem/1.2 var(--f-text);
+    color: var(--t-green);
+    border-bottom: 1px solid color-mix(in srgb, var(--t-green) 55%, transparent);
+  }
+  .pnw-pp__foil {
+    position: absolute;
+    left: .9rem;
+    top: 50%;
+    width: 2.1rem;
+    height: 2.1rem;
+    margin-top: -1.05rem;
+    border-radius: 50%;
+    background: conic-gradient(var(--t-gold-ink), color-mix(in srgb, var(--t-gold) 45%, white), var(--t-gold), var(--t-gold-ink), color-mix(in srgb, var(--t-gold) 65%, white), var(--t-gold-ink));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--t-paper3) 80%, transparent);
+  }
+
+  .pnw-pp__group--lead { margin-top: .25rem; }
+  .pnw-pp__mrz {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    font: 400 clamp(.46rem, 2vw, .7rem)/1.45 var(--f-mono);
+    letter-spacing: .08em;
+    color: color-mix(in srgb, var(--t-ink-soft) 78%, transparent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+  }
+
+  .pnw-pp__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .pnw-pp__stamps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .55rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  .pnw-visa {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .18rem;
+    min-inline-size: 0;
+    padding: .62rem .78rem;
+    border: 1px solid color-mix(in srgb, var(--t-ink) 18%, transparent);
+    border-left: 3px solid color-mix(in srgb, var(--t-green) 72%, transparent);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--t-paper3) 84%, transparent);
+    color: var(--t-ink);
+  }
+  .pnw-visa--lead {
+    border-left-color: var(--t-green);
+  }
+  .pnw-visa--featured {
+    margin-bottom: .75rem;
+    padding: .85rem .95rem;
+    border-color: color-mix(in srgb, var(--t-green) 35%, transparent);
+    border-left-width: 3px;
+    border-left-color: var(--t-green);
+    background: color-mix(in srgb, var(--t-green) 6%, var(--t-paper3));
+  }
+  .pnw-visa--featured p {
+    margin: .2rem 0 0;
+    font-size: .88rem;
+    line-height: 1.45;
+    color: var(--t-ink-soft);
+  }
+  .pnw-visa__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .35rem .75rem;
+  }
+  .pnw-visa__tag {
+    font: 600 .62rem/1.1 var(--f-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--t-green);
+  }
+  .pnw-visa b {
+    display: block;
+    font: 600 .93rem/1.24 var(--f-text);
+    color: var(--t-ink);
+    overflow-wrap: break-word;
+  }
+
+  @media (min-width: 22.5rem) {
+    .pnw-pp__stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pnw-pp__stamps--lead .pnw-visa:last-child { grid-column: 1 / -1; }
+  }
+  @media (min-width: 54rem) {
+    .pnw-pp { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+    .pnw-pp__page { padding: 1.65rem 1.85rem 2.1rem; }
+    .pnw-pp__id { border-radius: 8px 2px 2px 8px; box-shadow: inset -30px 0 36px -32px rgb(30 20 5 / .42); }
+    .pnw-pp__visas { border-radius: 2px 8px 8px 2px; box-shadow: inset 30px 0 36px -32px rgb(30 20 5 / .42); }
+    .pnw-pp__stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  }
+  @media (min-width: 70rem) {
+    .pnw-pp__visas .pnw-pp__stamps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 34rem) {
+    .pnw-pp::before { inset: -7px; }
+    .pnw-pp__top { font-size: .6rem; letter-spacing: .12em; margin-bottom: .8rem; }
+    .pnw-pp__fields dd { font-size: .9rem; }
+    .pnw-pp__page { padding-inline: 1rem; }
+  }
+  @media (max-width: 24rem) {
+    .pnw-pp__identity { grid-template-columns: 1fr; }
+    .pnw-pp__portrait { max-inline-size: 6.8rem; }
+    .pnw-pp__fields { grid-template-columns: 1fr; }
+  }
+</style>

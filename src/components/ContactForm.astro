@@ -53,6 +53,13 @@ const { action = 'https://formspree.io/f/mjgnzjzd' } = Astro.props;
     const status = form.querySelector<HTMLElement>('[data-turnstile-status]')!;
 
     form.addEventListener('submit', (event) => {
+      if (form.dataset.turnstileFallback === 'domain') {
+        event.preventDefault();
+        status.hidden = false;
+        status.textContent = 'Security verification is restricted to the live site (phils.app). Please email Phil directly on preview builds.';
+        return;
+      }
+
       const token = new FormData(form).get('cf-turnstile-response');
       status.hidden = typeof token === 'string' && token.length > 0;
 
@@ -69,30 +76,74 @@ const { action = 'https://formspree.io/f/mjgnzjzd' } = Astro.props;
   script.addEventListener('load', () => {
     const { turnstile } = window as Window & {
       turnstile: {
-        render(container: HTMLElement, options: Record<string, string>): string;
+        render(container: HTMLElement, options: Record<string, unknown>): string;
         remove(widgetId: string): void;
       };
     };
 
     document.querySelectorAll<HTMLElement>('.c-contact-form .cf-turnstile').forEach((container) => {
-      let widgetId: string | undefined;
-      let currentSize: string;
+      const form = container.closest<HTMLFormElement>('.c-contact-form');
+      const status = form?.querySelector<HTMLElement>('[data-turnstile-status]');
+      const inReceipt = Boolean(container.closest('.pnw-receipt'));
+      const pnw = document.querySelector<HTMLElement>('.pnw');
+      const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+      const resolveTheme = () => {
+        if (!inReceipt) return container.dataset.theme ?? 'auto';
+        if (pnw?.dataset.uv === 'true') return 'dark';
+        if (pnw?.dataset.uv === 'false') return 'light';
+        return darkMedia.matches ? 'dark' : 'light';
+      };
 
-      new ResizeObserver(([entry]) => {
-        const size = entry.contentRect.width < 300 ? 'compact' : 'flexible';
-        // Preserve the token on resizes that do not cross Turnstile's 300px minimum.
-        if (size === currentSize) return;
+      let widgetId: string | undefined;
+      let currentSize: string | undefined;
+      let currentTheme: string | undefined;
+
+      const mount = (width: number) => {
+        if (container.hidden || width === 0 || form?.dataset.turnstileFallback === 'domain') return;
+        const size = width < 300 ? 'compact' : 'flexible';
+        const theme = resolveTheme();
+        // Preserve the token on resizes that do not cross Turnstile's 300px minimum or change theme.
+        if (size === currentSize && theme === currentTheme) return;
         currentSize = size;
+        currentTheme = theme;
         if (widgetId) turnstile.remove(widgetId);
         container.dataset.size = size;
         widgetId = turnstile.render(container, {
           sitekey: container.dataset.sitekey!,
           action: container.dataset.action!,
           appearance: container.dataset.appearance!,
-          theme: container.dataset.theme!,
+          theme,
           size,
+          callback: () => {
+            if (status && form?.dataset.turnstileFallback !== 'domain') {
+              status.hidden = true;
+              status.textContent = '';
+            }
+          },
+          'error-callback': (errorCode: unknown) => {
+            const code = String(errorCode ?? '');
+            if (code.startsWith('110200')) {
+              observer.disconnect();
+              container.hidden = true;
+              if (form) form.dataset.turnstileFallback = 'domain';
+              if (status) {
+                status.hidden = false;
+                status.textContent = 'Security verification is restricted to the live site (phils.app). Please email Phil directly on preview builds.';
+              }
+            } else if (status) {
+              status.hidden = false;
+              status.textContent = 'Security verification could not load. Please retry, reload, or email Phil directly.';
+            }
+            return true;
+          },
         });
-      }).observe(container);
+      };
+
+      const observer = new ResizeObserver(([entry]) => mount(entry.contentRect.width));
+      observer.observe(container);
+      if (inReceipt) {
+        document.addEventListener('pnw-uv-change', () => mount(container.getBoundingClientRect().width));
+      }
     });
   });
   document.head.append(script);

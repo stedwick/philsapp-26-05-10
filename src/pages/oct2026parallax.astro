@@ -1,0 +1,16 @@
+---
+import ClassicHomepage from '../components/ClassicHomepage.astro';
+import ParallaxHero from '../components/ParallaxHero.astro';
+import { loadResume } from '../data/load-resume';
+import { icons } from '../data/site';
+
+const resume = await loadResume();
+---
+
+<ClassicHomepage
+	resume={resume}
+	title="Philip Brocoum - Oct 2026 Parallax Archive"
+	noindex
+>
+	<ParallaxHero slot="hero" profile={resume.profile} socialLinks={resume.socialLinks} chevronIcon={icons.ChevronDown} />
+</ClassicHomepage>

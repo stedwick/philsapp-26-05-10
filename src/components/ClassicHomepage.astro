@@ -1,0 +1,129 @@
+---
+import ContactForm from './ContactForm.astro';
+import ContactInfo from './ContactInfo.astro';
+import MediaGrid from './MediaGrid.astro';
+import MediaItem from './MediaItem.astro';
+import SectionBand from './SectionBand.astro';
+import SiteFooter from './SiteFooter.astro';
+import SplitIntro from './SplitIntro.astro';
+import WorkCard from './WorkCard.astro';
+import ParallaxLayout from '../layouts/ParallaxLayout.astro';
+import type { loadResume } from '../data/load-resume';
+
+interface Props {
+	resume: Awaited<ReturnType<typeof loadResume>>;
+	title?: string;
+	description?: string;
+	noindex?: boolean;
+	showIslandCredits?: boolean;
+}
+
+const {
+	resume,
+	title,
+	description,
+	noindex = false,
+	showIslandCredits = false,
+} = Astro.props;
+---
+
+<ParallaxLayout title={title} description={description} noindex={noindex}>
+	<slot name="hero" />
+
+	<SectionBand id="about" tone="light">
+		{/* Single-line welcome in the sticky glass header at all widths
+		    (the flow second line was removed at Philip's request). */}
+		<header class="c-section-band__header">
+			<h2 class="c-section-band__title">{resume.sections.about.titleShort[0]}</h2>
+		</header>
+		<SplitIntro paragraphs={resume.sections.about.body} />
+	</SectionBand>
+
+	<SectionBand id="about-skills" title="Phil's Skillset" tone="white">
+		<h5 class="c-skill-group__title">Technical Skills</h5>
+		<MediaGrid class="c-skill-grid">
+			{/* Skill descriptions and links hidden for now; data stays in skills.json. Restore by passing body/href through again. */}
+			{resume.skills.technical.map(({ body: _description, href: _url, ...skill }) => <MediaItem {...skill} />)}
+		</MediaGrid>
+		<h5 class="c-skill-group__title">Leadership Qualities</h5>
+		<MediaGrid class="c-skill-grid">
+			{resume.skills.leadership.map(({ body: _description, href: _url, ...skill }) => <MediaItem {...skill} />)}
+		</MediaGrid>
+	</SectionBand>
+
+	{/* Cards merged into the career band (was a separate headerless
+	    career-sites band) so the sticky "Phil's Career" header stays pinned
+	    while the work cards scroll behind it. */}
+	<SectionBand id="career" title={resume.sections.career.title} tone="light">
+		<SplitIntro paragraphs={resume.sections.career.body} />
+		<div class="l-card-grid u-section-stack">
+			{resume.career.map((entry) => <WorkCard {...entry} />)}
+		</div>
+	</SectionBand>
+
+	<SectionBand id="education-projects" tone="dark">
+		<div class="c-resume-panels">
+			<section aria-labelledby="education-heading">
+				{/* description moved OUT of the sticky glass header so only the
+				    title pins; the paragraph scrolls with the content */}
+				<header class="c-section-band__header">
+					<h2 id="education-heading" class="c-section-band__title">{resume.sections.education.title}</h2>
+				</header>
+				<SplitIntro paragraphs={resume.sections.education.body} />
+				<div class="l-stacked-media-list u-section-stack">
+					{resume.education.map((item) => <MediaItem {...item} compact />)}
+				</div>
+			</section>
+
+			<div class="c-education-separator" aria-hidden="true">
+				<span>&sect;</span>
+			</div>
+
+			<section aria-labelledby="projects-heading">
+				<header class="c-section-band__header">
+					<h2 id="projects-heading" class="c-section-band__title">{resume.sections.projects.title}</h2>
+				</header>
+				<SplitIntro paragraphs={resume.sections.projects.body} />
+				<div class="l-stacked-media-list u-section-stack">
+					{resume.projects.map((item) => <MediaItem {...item} compact />)}
+				</div>
+			</section>
+		</div>
+	</SectionBand>
+
+	<SectionBand id="interests" title={resume.sections.personalLife.title} tone="light">
+		<SplitIntro paragraphs={resume.sections.personalLife.body} />
+		<MediaGrid class="c-interest-grid u-section-stack">
+			{resume.interests.map((interest) => <MediaItem {...interest} />)}
+		</MediaGrid>
+	</SectionBand>
+
+	{/* hire-me merged into the contact band (it was a title-only band, too
+	    short for its sticky header to travel, so "Let's get in touch" never
+	    pinned). Now the header sticks while the contact content scrolls
+	    behind it. id kept for the old #hire-me anchor target. */}
+	<SectionBand id="hire-me" title={resume.sections.contact.title} tone="info">
+		<SplitIntro paragraphs={resume.contactIntro} dropcap />
+		<div class="l-two-panel c-contact-layout u-section-stack">
+			<section aria-labelledby="contact-info-heading">
+				<h2 id="contact-info-heading" class="u-center">Phil's Contact Info</h2>
+				<ContactInfo items={resume.contactItems} />
+			</section>
+
+			<section aria-labelledby="contact-form-heading">
+				<h2 id="contact-form-heading" class="u-center">Send Phil a Message</h2>
+				<div class="c-contact-card">
+					<div class="c-contact-card__body">
+						<ContactForm action={resume.formAction} />
+					</div>
+				</div>
+			</section>
+		</div>
+	</SectionBand>
+
+	<SiteFooter links={[{ label: 'Blog', href: '/blog/' }, ...resume.socialLinks]}>
+		{showIslandCredits && (
+			<Fragment slot="credits"> Hands adapted from <a href="https://poly.pizza/m/cGaYRuiPCMe">Anastasiia Ku</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</Fragment>
+		)}
+	</SiteFooter>
+</ParallaxLayout>

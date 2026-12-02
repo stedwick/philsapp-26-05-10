@@ -1,0 +1,180 @@
+---
+import { ChevronDown, LampDesk } from '@lucide/astro';
+
+interface Props {
+  resumeHref: string;
+}
+
+const { resumeHref } = Astro.props;
+const sections = [
+  { label: 'Welcome', href: '#about' },
+  { label: 'Skills', href: '#about-skills' },
+  { label: 'Career', href: '#career' },
+  { label: 'Education', href: '#education-projects' },
+  { label: 'Apps', href: '#projects' },
+  { label: 'Hobbies', href: '#interests' },
+  { label: 'Contact', href: '#hire-me' },
+];
+---
+
+<nav class="pnw-nav" aria-label="Portfolio">
+  <a class="pnw-nav__dial" href="#top" aria-label="Back to top">
+    <svg viewBox="0 0 44 26" width="44" height="26" aria-hidden="true">
+      <path d="M3 24 A19 19 0 0 1 41 24" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="2 3" />
+      <line x1="0" y1="24.5" x2="44" y2="24.5" stroke="currentColor" stroke-opacity=".4" />
+      <circle data-pnw-sun cx="3" cy="24" r="4.5" fill="currentColor" />
+    </svg>
+    <span class="pnw-nav__clock" data-pnw-clock aria-hidden="true">7:00 AM</span>
+  </a>
+  <details class="pnw-nav__menu">
+    <summary>Menu <ChevronDown size={14} aria-hidden="true" /></summary>
+    <div class="pnw-nav__links">
+      {sections.map(({ label, href }) => <a href={href}>{label}</a>)}
+    </div>
+  </details>
+  <div class="pnw-nav__desktop">
+    {sections.map(({ label, href }) => <a href={href}>{label}</a>)}
+  </div>
+  <button class="pnw-nav__uv" type="button" data-pnw-uv aria-pressed="false" aria-label="UV dark mode: toggle dark paper and hidden security ink" title="Toggle UV dark mode" hidden>
+    <LampDesk size={15} aria-hidden="true" /><span class="pnw-nav__short" aria-hidden="true">UV</span><span class="pnw-nav__long" aria-hidden="true">UV</span>
+  </button>
+  <a class="pnw-nav__resume" href={resumeHref}>Résumé</a>
+</nav>
+
+<style>
+  .pnw-nav {
+    position: sticky;
+    top: max(.6rem, env(safe-area-inset-top));
+    z-index: 12;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - 1rem);
+    min-block-size: 3.1rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: .2rem;
+    padding: .25rem;
+    border: 1px solid rgb(255 255 255 / .14);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--t-table) 90%, transparent);
+    box-shadow: 0 10px 28px rgb(0 0 0 / .45);
+    color: var(--color-tender-paper);
+    font: 500 .88rem/1 var(--f-text);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .pnw-nav :is(a, button, summary) {
+    color: inherit;
+    text-decoration: none;
+    min-block-size: 2.6rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    border-radius: 8px;
+    padding-inline: .65rem;
+    white-space: nowrap;
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  }
+  .pnw-nav :is(a, button, summary):hover { background: rgb(255 255 255 / .08); }
+  .pnw-nav a[aria-current='true'] {
+    color: var(--color-tender-paper-light);
+    background: rgb(255 255 255 / .14);
+    font-weight: 600;
+  }
+  .pnw-nav__dial {
+    color: var(--t-gold) !important;
+    flex-shrink: 0;
+    gap: .5rem !important;
+    padding-inline-end: .75rem !important;
+    border-inline-end: 1px solid rgb(255 255 255 / .12);
+    border-radius: 8px 0 0 8px !important;
+  }
+  .pnw-nav__dial svg { overflow: visible; }
+  .pnw-nav__clock {
+    font: 500 .72rem/1 var(--f-mono);
+    letter-spacing: .03em;
+    min-inline-size: 4rem;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, var(--color-tender-paper) 78%, transparent);
+  }
+  .pnw-nav__menu { position: static; }
+  .pnw-nav__menu summary { cursor: pointer; list-style: none; }
+  .pnw-nav__menu summary::-webkit-details-marker { display: none; }
+  .pnw-nav__links {
+    position: absolute;
+    top: calc(100% + .45rem);
+    left: 50%;
+    transform: translateX(-50%);
+    inline-size: min(20rem, calc(100vw - 1.5rem));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .2rem;
+    padding: .45rem;
+    border: 1px solid color-mix(in srgb, var(--t-ink) 18%, transparent);
+    border-radius: 8px;
+    background: var(--t-paper3);
+    color: var(--t-ink);
+    box-shadow: 0 14px 30px rgb(0 0 0 / .48);
+  }
+  .pnw-nav__links a {
+    justify-content: flex-start;
+    min-block-size: 2.75rem;
+    padding-inline: .75rem;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .pnw-nav__links a[aria-current='true'] {
+    color: var(--t-ink);
+    background: color-mix(in srgb, var(--t-ink) 10%, transparent);
+  }
+  .pnw-nav__links a:hover { background: color-mix(in srgb, var(--t-ink) 8%, transparent); }
+  .pnw-nav__desktop { display: none; }
+  .pnw-nav__uv {
+    background: transparent;
+    border: 1px solid rgb(255 255 255 / .14);
+    color: color-mix(in srgb, var(--color-tender-paper) 82%, transparent);
+    font: 500 .78rem/1 var(--f-mono);
+    letter-spacing: .04em;
+    cursor: pointer;
+  }
+  .pnw-nav__uv[hidden] { display: none; }
+  .pnw-nav__uv[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--t-uv) 12%, transparent);
+    border-color: color-mix(in srgb, var(--t-uv) 45%, transparent);
+    color: color-mix(in srgb, var(--t-uv) 88%, white);
+  }
+  .pnw-nav__short { display: inline; }
+  .pnw-nav__long { display: none; }
+  .pnw-nav a.pnw-nav__resume {
+    background: var(--color-tender-vermilion);
+    color: var(--color-tender-paper-light);
+    font-weight: 600;
+    padding-inline: .9rem;
+    border: 1px solid color-mix(in srgb, var(--color-tender-paper-light) 18%, transparent);
+  }
+  .pnw-nav a.pnw-nav__resume:hover {
+    background: color-mix(in srgb, var(--color-tender-vermilion) 88%, black);
+  }
+
+  @media (max-width: 27rem) {
+    .pnw-nav__clock { display: none; }
+    .pnw-nav :is(a, button, summary) { padding-inline: .5rem; }
+  }
+
+  @media (min-width: 26.25rem) {
+    .pnw-nav__links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 52.5rem) {
+    .pnw-nav__menu { display: none; }
+    .pnw-nav__desktop { display: flex; align-items: center; gap: .1rem; }
+    .pnw-nav__desktop a { padding-inline: .55rem; font-size: .84rem; }
+  }
+
+  @media (min-width: 60rem) {
+    .pnw-nav__short { display: none; }
+    .pnw-nav__long { display: inline; }
+    .pnw-nav__desktop a { padding-inline: .68rem; font-size: .88rem; }
+  }
+</style>

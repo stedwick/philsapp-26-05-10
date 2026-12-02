@@ -1,0 +1,17 @@
+---
+import ClassicHomepage from '../components/ClassicHomepage.astro';
+import IslandHero from '../components/IslandHero.astro';
+import { loadResume } from '../data/load-resume';
+import { icons } from '../data/site';
+
+const resume = await loadResume();
+---
+
+<ClassicHomepage
+	resume={resume}
+	title="Philip Brocoum - Nov 2026 Island Archive"
+	noindex
+	showIslandCredits
+>
+	<IslandHero slot="hero" profile={resume.profile} socialLinks={resume.socialLinks} chevronIcon={icons.ChevronDown} />
+</ClassicHomepage>

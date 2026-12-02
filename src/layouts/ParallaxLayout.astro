@@ -4,9 +4,10 @@ import Layout from './Layout.astro';
 interface Props {
 	title?: string;
 	description?: string;
+	noindex?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 ---
 
 <!--
@@ -16,7 +17,7 @@ const { title, description } = Astro.props;
 	negative z-index, so normal-flow page content paints above it and scrolls
 	up over the frozen end frame.
 -->
-<Layout title={title} description={description} viewportFitCover>
+<Layout title={title} description={description} viewportFitCover noindex={noindex}>
 	<slot />
 </Layout>
 
