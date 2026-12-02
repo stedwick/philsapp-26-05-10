@@ -613,4 +613,8 @@ const { profile, socialLinks, chevronIcon: ChevronDown } = Astro.props;
     measure();
     queueFrame();
   });
+  window.addEventListener('pageshow', () => {
+    measure();
+    queueFrame();
+  });
 </script>

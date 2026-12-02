@@ -1,82 +1,12 @@
 ---
-import BackpackReveal from '../components/BackpackReveal.astro';
+import ClassicHomepage from '../components/ClassicHomepage.astro';
 import IslandHero from '../components/IslandHero.astro';
-import PortfolioCareer from '../components/PortfolioCareer.astro';
-import PortfolioFinishing from '../components/PortfolioFinishing.astro';
-import PortfolioPassport from '../components/PortfolioPassport.astro';
-import PortfolioNav from '../components/PortfolioNav.astro';
-import Layout from '../layouts/Layout.astro';
-import '../styles/portfolio.css';
-import { getCollection } from 'astro:content';
+import { loadResume } from '../data/load-resume';
 import { icons } from '../data/site';
-import { createResumeViewModel } from '../data/resume-data.mjs';
 
-const [
-	profileEntries,
-	sectionEntries,
-	skillEntries,
-	experienceEntries,
-	educationEntries,
-	projectEntries,
-	personalLinkEntries,
-	contactEntries,
-	assetEntries,
-] = await Promise.all([
-	getCollection('profile'),
-	getCollection('sections'),
-	getCollection('skills'),
-	getCollection('experience'),
-	getCollection('education'),
-	getCollection('projects'),
-	getCollection('personalLinks'),
-	getCollection('contact'),
-	getCollection('assets'),
-]);
-
-const resume = createResumeViewModel(
-	{
-		profile: profileEntries.map((entry) => entry.data),
-		sections: sectionEntries.map((entry) => entry.data),
-		skills: skillEntries.map((entry) => entry.data),
-		experience: experienceEntries.map((entry) => entry.data),
-		education: educationEntries.map((entry) => entry.data),
-		projects: projectEntries.map((entry) => entry.data),
-		personalLinks: personalLinkEntries.map((entry) => entry.data),
-		contact: contactEntries.map((entry) => entry.data),
-		assets: assetEntries.map((entry) => entry.data),
-	},
-	icons,
-);
-const resumeHref = resume.contactItems.find((item) => item.href?.endsWith('.pdf'))?.href
-  ?? '/site-assets/Philip_Brocoum_resume.pdf';
+const resume = await loadResume();
 ---
 
-<Layout viewportFitCover loadClassicFonts={false}>
-  <Fragment slot="head">
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=IBM+Plex+Mono:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
-      rel="stylesheet"
-    />
-  </Fragment>
-  <IslandHero profile={resume.profile} socialLinks={resume.socialLinks} chevronIcon={icons.ChevronDown} />
-
-  <main class="pnw">
-    <PortfolioNav resumeHref={resumeHref} />
-    <BackpackReveal paragraphs={resume.sections.about.body}>
-      <PortfolioPassport profile={resume.profile} skills={resume.skills} />
-    </BackpackReveal>
-    <PortfolioCareer
-      career={resume.career}
-      education={resume.education}
-      careerSection={resume.sections.career}
-      educationSection={resume.sections.education}
-    />
-    <PortfolioFinishing resume={resume} resumeHref={resumeHref} />
-  </main>
-</Layout>
-
-<script>
-  import { initPortfolio } from '../scripts/portfolio.js';
-
-  initPortfolio();
-</script>
+<ClassicHomepage resume={resume} showIslandCredits>
+	<IslandHero slot="hero" profile={resume.profile} socialLinks={resume.socialLinks} chevronIcon={icons.ChevronDown} />
+</ClassicHomepage>

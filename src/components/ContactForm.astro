@@ -56,7 +56,7 @@ const { action = 'https://formspree.io/f/mjgnzjzd' } = Astro.props;
       if (form.dataset.turnstileFallback === 'domain') {
         event.preventDefault();
         status.hidden = false;
-        status.textContent = 'Security verification is restricted to the live site (phils.app). Please use the email link above on preview builds.';
+        status.textContent = 'Security verification is restricted to the live site (phils.app). Please email Phil directly on preview builds.';
         return;
       }
 
@@ -122,17 +122,17 @@ const { action = 'https://formspree.io/f/mjgnzjzd' } = Astro.props;
           },
           'error-callback': (errorCode: unknown) => {
             const code = String(errorCode ?? '');
-            observer.disconnect();
-            container.hidden = true;
             if (code.startsWith('110200')) {
+              observer.disconnect();
+              container.hidden = true;
               if (form) form.dataset.turnstileFallback = 'domain';
               if (status) {
                 status.hidden = false;
-                status.textContent = 'Security verification is restricted to the live site (phils.app). Please use the email link above on preview builds.';
+                status.textContent = 'Security verification is restricted to the live site (phils.app). Please email Phil directly on preview builds.';
               }
             } else if (status) {
               status.hidden = false;
-              status.textContent = 'Security verification could not load. Please reload or use the email link above.';
+              status.textContent = 'Security verification could not load. Please retry, reload, or email Phil directly.';
             }
             return true;
           },

@@ -1,8 +1,17 @@
 ---
-import homepage from '../archive/nov2026island.html?raw';
+import ClassicHomepage from '../components/ClassicHomepage.astro';
+import IslandHero from '../components/IslandHero.astro';
+import { loadResume } from '../data/load-resume';
+import { icons } from '../data/site';
 
-// Serve the archived build without running it through the current layout.
-return new Response(homepage, {
-  headers: { 'Content-Type': 'text/html; charset=utf-8' },
-});
+const resume = await loadResume();
 ---
+
+<ClassicHomepage
+	resume={resume}
+	title="Philip Brocoum - Nov 2026 Island Archive"
+	noindex
+	showIslandCredits
+>
+	<IslandHero slot="hero" profile={resume.profile} socialLinks={resume.socialLinks} chevronIcon={icons.ChevronDown} />
+</ClassicHomepage>

@@ -11,6 +11,8 @@ interface Props {
 	/* classic pages (blog, archive, styleguide) load Open Sans and Work Sans;
 	   the PNW homepage supplies its own editorial font stack via slot="head". */
 	loadClassicFonts?: boolean;
+	/* unlisted preview and archive routes opt out of search indexing. */
+	noindex?: boolean;
 }
 
 const {
@@ -18,6 +20,7 @@ const {
 	description = 'Personal website for Philip Brocoum, Lead Software Engineer in Portland, OR.',
 	viewportFitCover = false,
 	loadClassicFonts = true,
+	noindex = false,
 } = Astro.props;
 
 // Link previews (Open Graph and X/Twitter cards) need absolute URLs.
@@ -31,6 +34,7 @@ const shareImage = new URL('/og-image.jpg', Astro.site);
 		<meta charset="UTF-8" />
 		<meta name="viewport" content={viewportFitCover ? 'width=device-width, initial-scale=1, viewport-fit=cover' : 'width=device-width, initial-scale=1'} />
 		<meta name="description" content={description} />
+		{noindex && <meta name="robots" content="noindex, nofollow" />}
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<meta property="og:type" content="website" />
